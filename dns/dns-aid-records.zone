@@ -1,0 +1,20 @@
+;; DNS-AID (draft-mozleywilliams-dnsop-dnsaid) agent discovery records
+;; for the aaif.io zone. Import via Cloudflare dashboard (DNS > Records >
+;; Import) or create individually via the API (see dns/README.md).
+;;
+;; ServiceMode (priority 1) SVCB/HTTPS records per RFC 9460.
+;; key65280 is an experimental, unregistered SvcParam carrying the HTTP
+;; endpoint path, expressed in numeric keyNNNNN form as required for
+;; unregistered DNS-AID parameters.
+;;
+;; These names resolve independently of which origin serves the website,
+;; so they can be published before the WordPress -> Worker cutover.
+
+;; Agent discovery index (HTTPS RR: web endpoint, alpn h2)
+_index._agents.aaif.io. 3600 IN HTTPS 1 aaif.io. alpn="h2" key65280="/.well-known/agent-skills/index.json"
+
+;; MCP server (SVCB RR: Streamable HTTP endpoint at /mcp)
+_mcp._agents.aaif.io.   3600 IN SVCB  1 aaif.io. alpn="h2" port=443 mandatory=alpn key65280="/mcp"
+
+;; Add when/if an A2A agent endpoint exists (example from the DNS-AID skill):
+;; _a2a._agents.aaif.io. 3600 IN SVCB 1 agent.aaif.io. alpn="a2a" port=443 mandatory=alpn,port
